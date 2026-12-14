@@ -1,0 +1,1139 @@
+--[[
+	SCOPECOLOR
+	Standalone client-side gun / scope cosmetic recolor panel
+	Credit: fluu_ishere
+]]
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+local GUN_TOOL_NAME = "Gun"
+local TARGET_NAME = "GunDisplay"
+local PANEL_NAME = "SCOPECOLOR"
+local RED_TEXTURE_ID = "rbxassetid://84961185975751"
+local REDCREATOR_TEXTURE_ID = "rbxassetid://119439781607263"
+local BLUE_TEXTURE_ID = "rbxassetid://82435090032680"
+local PURPLE_TEXTURE_ID = "rbxassetid://88934686234709"
+local VOIDSCOPE_TEXTURE_ID = "rbxassetid://119603354495392"
+local ROSESCOPE_TEXTURE_ID = "rbxassetid://102809990017058"
+local WHITESCOPE_TEXTURE_ID = "rbxassetid://87412774611144"
+local CYAN_TEXTURE_ID = "rbxassetid://99993235363280"
+local LIGHTSCOPE_TEXTURE_ID = "rbxassetid://75203193624769"
+local BULDAK_TEXTURE_ID = "rbxassetid://118607909350468"
+local LIGHTBROWN_TEXTURE_ID = "rbxassetid://111868472163488"
+local TREAT_TEXTURE_ID = "rbxassetid://128044471021591"
+local HELLOKITTY_TEXTURE_ID = "rbxassetid://129474129389036"
+local KUROMI_TEXTURE_ID = "rbxassetid://99807929512382"
+local NOELSCOPE_TEXTURE_ID = "rbxassetid://84702587515687"
+local RENASCOPE_TEXTURE_ID = "rbxassetid://80837623002318"
+local MORTAL_TEXTURE_ID = "rbxassetid://134166632621089"
+local BUNNYSCOPE_TEXTURE_ID = "rbxassetid://137592567877708"
+local BUNNYBLUE_TEXTURE_ID = "rbxassetid://114904511533723"
+local BUNNYWHITE_TEXTURE_ID = "rbxassetid://120672357168853"
+local BUNNYYELLOW_TEXTURE_ID = "rbxassetid://74347386362797"
+local BUNNYBLACK_TEXTURE_ID = "rbxassetid://108001239306526"
+local BUNNYPURPLE_TEXTURE_ID = "rbxassetid://113948969018153"
+local RAINBOWSCOPE_TEXTURE_ID = "rbxassetid://80092046330298"
+local CHRISTMAS_TEXTURE_ID = "rbxassetid://128514339737223"
+local CELESTIAL_TEXTURE_ID = "rbxassetid://111494800218236"
+local BUNNYRED_TEXTURE_ID = "rbxassetid://72457074315379"
+local BUNNYRAINBOW_TEXTURE_ID = "rbxassetid://99118685110644"
+local SYNTHSCOPE_TEXTURE_ID = "rbxassetid://78383025975710"
+local LIGHTPURPLESCOPE_TEXTURE_ID = "rbxassetid://83051972464354"
+
+local RED_BEAM_COLOR = Color3.fromRGB(170, 0, 0)
+local REDCREATOR_BEAM_COLOR = Color3.fromRGB(255, 105, 105)
+local BLUE_BEAM_COLOR = Color3.fromRGB(20, 45, 110)
+local PURPLE_BEAM_COLOR = Color3.fromRGB(115, 35, 170)
+local ROSESCOPE_BEAM_COLOR = Color3.fromRGB(255, 105, 180)
+local CYAN_BEAM_COLOR = Color3.fromRGB(0, 255, 255)
+local LIGHTSCOPE_BEAM_COLOR = Color3.fromRGB(255, 240, 150)
+local LIGHTBROWN_BEAM_COLOR = Color3.fromRGB(194, 154, 108)
+local TREAT_BEAM_COLOR = Color3.fromRGB(255, 105, 180)
+local HELLOKITTY_BEAM_COLOR = Color3.fromRGB(255, 105, 180)
+local KUROMI_BEAM_COLOR = Color3.fromRGB(115, 35, 170)
+local NOELSCOPE_BEAM_COLOR = Color3.fromRGB(139, 69, 19)
+local RENASCOPE_BEAM_COLOR = Color3.fromRGB(255, 105, 105)
+local MORTAL_BEAM_COLOR = Color3.fromRGB(139, 0, 0)
+local BUNNYSCOPE_BEAM_COLOR = Color3.fromRGB(255, 255, 255)
+local BUNNYYELLOW_BEAM_COLOR = Color3.fromRGB(255, 255, 0)
+local CELESTIAL_BEAM_COLOR = Color3.fromRGB(0, 0, 139)
+local BUNNYRED_BEAM_COLOR = Color3.fromRGB(255, 127, 127)
+local SYNTH_PURPLE_COLOR = Color3.fromRGB(190, 40, 255)
+local SYNTH_BLUE_COLOR = Color3.fromRGB(0, 175, 255)
+local PASTEL_PURPLE_BEAM_COLOR = Color3.fromRGB(205, 165, 255)
+local BLACK = Color3.fromRGB(0, 0, 0)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local CURRENT_STYLE = "Normal"
+local TEXTURE_ID = nil
+local BEAM_COLOR = nil
+local selectedGunDisplay = nil
+local equippedGun = nil
+local originalDisplayTextures = {}
+local originalGunProperties = {}
+local connectedTools = {}
+local gunDescendantConnections = {}
+local toolEffectConnections = {}
+local favoriteStyles = {}
+local favoritesOnly = false
+setmetatable(originalDisplayTextures, { __mode = "k" })
+setmetatable(originalGunProperties, { __mode = "k" })
+local Styles = {
+	{ Name = "Normal", Texture = nil, Beam = nil },
+	{ Name = "RedScope", Texture = RED_TEXTURE_ID, Beam = RED_BEAM_COLOR },
+	{ Name = "RedCREATOR", Texture = REDCREATOR_TEXTURE_ID, Beam = REDCREATOR_BEAM_COLOR },
+	{ Name = "BlueScope", Texture = BLUE_TEXTURE_ID, Beam = BLUE_BEAM_COLOR },
+	{ Name = "Purple", Texture = PURPLE_TEXTURE_ID, Beam = PURPLE_BEAM_COLOR },
+	{ Name = "lightpurpleScope", Texture = LIGHTPURPLESCOPE_TEXTURE_ID, Beam = PASTEL_PURPLE_BEAM_COLOR },
+	{ Name = "VoidScope", Texture = VOIDSCOPE_TEXTURE_ID, Beam = WHITE, VoidFade = true },
+	{ Name = "Rosescope", Texture = ROSESCOPE_TEXTURE_ID, Beam = ROSESCOPE_BEAM_COLOR },
+	{ Name = "WhiteScope", Texture = WHITESCOPE_TEXTURE_ID, Beam = WHITE },
+	{ Name = "Cyan", Texture = CYAN_TEXTURE_ID, Beam = CYAN_BEAM_COLOR },
+	{ Name = "Lightscope", Texture = LIGHTSCOPE_TEXTURE_ID, Beam = LIGHTSCOPE_BEAM_COLOR },
+	{ Name = "Buldak", Texture = BULDAK_TEXTURE_ID, Beam = RED_BEAM_COLOR },
+	{ Name = "LightBrown", Texture = LIGHTBROWN_TEXTURE_ID, Beam = LIGHTBROWN_BEAM_COLOR },
+	{ Name = "Treat", Texture = TREAT_TEXTURE_ID, Beam = TREAT_BEAM_COLOR },
+	{ Name = "Hellokitty", Texture = HELLOKITTY_TEXTURE_ID, Beam = HELLOKITTY_BEAM_COLOR },
+	{ Name = "Kuromi", Texture = KUROMI_TEXTURE_ID, Beam = KUROMI_BEAM_COLOR },
+	{ Name = "NoelScope", Texture = NOELSCOPE_TEXTURE_ID, Beam = NOELSCOPE_BEAM_COLOR },
+	{ Name = "RenaScope", Texture = RENASCOPE_TEXTURE_ID, Beam = RENASCOPE_BEAM_COLOR },
+	{ Name = "Mortal", Texture = MORTAL_TEXTURE_ID, Beam = MORTAL_BEAM_COLOR },
+	{ Name = "BunnyScope", Texture = BUNNYSCOPE_TEXTURE_ID, Beam = BUNNYSCOPE_BEAM_COLOR },
+	{ Name = "BunnyBlue", Texture = BUNNYBLUE_TEXTURE_ID, Beam = "BlueCyan", BlueCyan = true },
+	{ Name = "BunnyWhite", Texture = BUNNYWHITE_TEXTURE_ID, Beam = WHITE },
+	{ Name = "BunnyYellow", Texture = BUNNYYELLOW_TEXTURE_ID, Beam = BUNNYYELLOW_BEAM_COLOR },
+	{ Name = "BunnyBlack", Texture = BUNNYBLACK_TEXTURE_ID, Beam = "BlackWhite", BlackWhite = true },
+	{ Name = "BunnyPurple", Texture = BUNNYPURPLE_TEXTURE_ID, Beam = PURPLE_BEAM_COLOR },
+	{ Name = "RainbowScope", Texture = RAINBOWSCOPE_TEXTURE_ID, Beam = "Rainbow", Rainbow = true },
+	{ Name = "Christmas", Texture = CHRISTMAS_TEXTURE_ID, Beam = nil, ChristmasFade = true },
+	{ Name = "Celestial", Texture = CELESTIAL_TEXTURE_ID, Beam = CELESTIAL_BEAM_COLOR },
+	{ Name = "BunnyRed", Texture = BUNNYRED_TEXTURE_ID, Beam = BUNNYRED_BEAM_COLOR },
+	{ Name = "BunnyRainbow", Texture = BUNNYRAINBOW_TEXTURE_ID, Beam = "Rainbow", Rainbow = true },
+	{ Name = "SynthScope", Texture = SYNTHSCOPE_TEXTURE_ID, Beam = "PurpleBlue", PurpleBlue = true },
+	{ Name = "GhostScope", Texture = nil, Beam = WHITE, Ghost = true },
+}
+local FONT_STYLE = Enum.Font.FredokaOne
+pcall(function()
+	local customFont = Font.fromName("MatchaMint")
+	if customFont then
+		FONT_STYLE = customFont
+	end
+end)
+local TEXT_DARK_BLUE = Color3.fromRGB(15, 30, 60)
+local ACTIVE_GOLD = Color3.fromRGB(255, 215, 0)
+local PASSWORD = "matrix2027"
+local unlocked = false
+local selectStyle
+local updateActiveStyleHighlight
+local function logDebug(message)
+	print("[SCOPECOLOR] " .. tostring(message))
+end
+local function saveOriginal(store, object, property)
+	if not store[object] then
+		store[object] = {}
+	end
+	if store[object][property] == nil then
+		store[object][property] = object[property]
+	end
+end
+local function restoreStore(store)
+	for object, properties in pairs(store) do
+		if object and object.Parent then
+			for property, value in pairs(properties) do
+				pcall(function()
+					object[property] = value
+				end)
+			end
+		end
+	end
+	table.clear(store)
+end
+local function applyEffectColor(object, store, contextLabel)
+	if not (object:IsA("Beam") or object:IsA("Trail")) then
+		return
+	end
+	saveOriginal(store, object, "Color")
+	saveOriginal(store, object, "Transparency")
+	if CURRENT_STYLE == "GhostScope" then
+		object.Color = ColorSequence.new(WHITE)
+		object.Transparency = NumberSequence.new(0.5)
+		logDebug(string.format("%s -> %s (%s) [GhostScope Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif CURRENT_STYLE == "VoidScope" then
+		object.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 170, 170)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0)),
+		})
+		logDebug(string.format("%s -> %s (%s) [VoidScope Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif CURRENT_STYLE == "Christmas" then
+		object.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+		})
+		logDebug(string.format("%s -> %s (%s) [Christmas Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif CURRENT_STYLE == "BunnyBlue" then
+		object.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, BLUE_BEAM_COLOR),
+			ColorSequenceKeypoint.new(1, CYAN_BEAM_COLOR),
+		})
+		logDebug(string.format("%s -> %s (%s) [BunnyBlue Blue+Cyan Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif CURRENT_STYLE == "BunnyBlack" then
+		object.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, BLACK),
+			ColorSequenceKeypoint.new(1, WHITE),
+		})
+		logDebug(string.format("%s -> %s (%s) [BunnyBlack Black+White Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif CURRENT_STYLE == "BunnyRainbow" or CURRENT_STYLE == "RainbowScope" then
+		object.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 0)),
+			ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 127, 0)),
+			ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 255, 0)),
+			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(0, 255, 0)),
+			ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 127, 255)),
+			ColorSequenceKeypoint.new(0.83, Color3.fromRGB(75, 0, 130)),
+			ColorSequenceKeypoint.new(1.00, Color3.fromRGB(148, 0, 211)),
+		})
+		logDebug(string.format("%s -> %s (%s) [%s Rainbow Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName, CURRENT_STYLE))
+	elseif CURRENT_STYLE == "SynthScope" then
+		object.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, SYNTH_PURPLE_COLOR),
+			ColorSequenceKeypoint.new(1, SYNTH_BLUE_COLOR),
+		})
+		logDebug(string.format("%s -> %s (%s) [SynthScope Neon Purple+Electric Blue Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif CURRENT_STYLE == "lightpurpleScope" then
+		object.Color = ColorSequence.new(PASTEL_PURPLE_BEAM_COLOR)
+		logDebug(string.format("%s -> %s (%s) [lightpurpleScope Pastel Purple Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	elseif typeof(BEAM_COLOR) == "Color3" then
+		object.Color = ColorSequence.new(BEAM_COLOR)
+		logDebug(string.format("%s -> %s (%s) [Color3 Beam/Trail]", contextLabel or "Effect", object:GetFullName(), object.ClassName))
+	end
+end
+local function changeGunObject(object)
+	if not equippedGun or equippedGun.Name ~= GUN_TOOL_NAME then
+		return
+	end
+	if CURRENT_STYLE == "GhostScope" then
+		if object:IsA("BasePart") then
+			saveOriginal(originalGunProperties, object, "Color")
+			saveOriginal(originalGunProperties, object, "Transparency")
+			object.Color = WHITE
+			object.Transparency = 0.5
+			logDebug(string.format("Gun -> %s (%s) GhostScope Color/Transparency", object:GetFullName(), object.ClassName))
+			if object:IsA("MeshPart") then
+				saveOriginal(originalGunProperties, object, "TextureID")
+				object.TextureID = ""
+				logDebug(string.format("Gun -> %s (MeshPart) cleared TextureID", object:GetFullName()))
+			end
+		elseif object:IsA("SpecialMesh") then
+			saveOriginal(originalGunProperties, object, "TextureId")
+			object.TextureId = ""
+			logDebug(string.format("Gun -> %s (SpecialMesh) cleared TextureId", object:GetFullName()))
+			local parentPart = object.Parent
+			if parentPart and parentPart:IsA("BasePart") then
+				saveOriginal(originalGunProperties, parentPart, "Color")
+				saveOriginal(originalGunProperties, parentPart, "Transparency")
+				parentPart.Color = WHITE
+				parentPart.Transparency = 0.5
+			end
+		elseif object:IsA("Decal") or object:IsA("Texture") then
+			saveOriginal(originalGunProperties, object, "Transparency")
+			object.Transparency = 1
+			logDebug(string.format("Gun -> %s (%s) hid decal/texture", object:GetFullName(), object.ClassName))
+		elseif object:IsA("Beam") or object:IsA("Trail") then
+			applyEffectColor(object, originalGunProperties, "Gun")
+		end
+		return
+	end
+	if object:IsA("MeshPart") then
+		saveOriginal(originalGunProperties, object, "TextureID")
+		object.TextureID = TEXTURE_ID or ""
+		logDebug(string.format("Gun -> %s (MeshPart.TextureID) = %s", object:GetFullName(), tostring(TEXTURE_ID)))
+	elseif object:IsA("SpecialMesh") then
+		saveOriginal(originalGunProperties, object, "TextureId")
+		object.TextureId = TEXTURE_ID or ""
+		logDebug(string.format("Gun -> %s (SpecialMesh.TextureId) = %s", object:GetFullName(), tostring(TEXTURE_ID)))
+	elseif object:IsA("Decal") or object:IsA("Texture") then
+		saveOriginal(originalGunProperties, object, "Texture")
+		object.Texture = TEXTURE_ID or ""
+		logDebug(string.format("Gun -> %s (%s.Texture) = %s", object:GetFullName(), object.ClassName, tostring(TEXTURE_ID)))
+	elseif object:IsA("Beam") or object:IsA("Trail") then
+		applyEffectColor(object, originalGunProperties, "Gun")
+	end
+end
+local function applyStyleToGun(tool)
+	if not tool or not tool:IsA("Tool") or tool.Name ~= GUN_TOOL_NAME then
+		return
+	end
+	if not unlocked then
+		return
+	end
+	equippedGun = tool
+	logDebug(string.format("Applying style '%s' to equipped Gun: %s", CURRENT_STYLE, tool:GetFullName()))
+	for _, object in ipairs(tool:GetDescendants()) do
+		changeGunObject(object)
+	end
+end
+local function restoreGun(tool)
+	restoreStore(originalGunProperties)
+	if equippedGun == tool then
+		equippedGun = nil
+	end
+end
+local function restoreDisplay()
+	restoreStore(originalDisplayTextures)
+	selectedGunDisplay = nil
+end
+local function getObjectPosition(object)
+	if object:IsA("BasePart") then
+		return object.Position
+	end
+	if object:IsA("Model") then
+		local primaryPart = object.PrimaryPart or object:FindFirstChildWhichIsA("BasePart", true)
+		if primaryPart then
+			return primaryPart.Position
+		end
+	end
+	if object:IsA("Tool") then
+		local handle = object:FindFirstChild("Handle", true)
+		if handle and handle:IsA("BasePart") then
+			return handle.Position
+		end
+	end
+	return nil
+end
+local function findNearestGunDisplay()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return nil
+	end
+	local nearest
+	local nearestDistance = math.huge
+	for _, object in ipairs(workspace:GetDescendants()) do
+		if object.Name == TARGET_NAME then
+			local position = getObjectPosition(object)
+			if position then
+				local distance = (position - root.Position).Magnitude
+				if distance < nearestDistance then
+					nearestDistance = distance
+					nearest = object
+				end
+			end
+		end
+	end
+	return nearest
+end
+local function setDisplayProperty(object, property, value)
+	local ok, err = pcall(function()
+		saveOriginal(originalDisplayTextures, object, property)
+		object[property] = value
+	end)
+	if not ok then
+		logDebug(string.format("Failed setting %s.%s on Display: %s", object:GetFullName(), property, tostring(err)))
+		return false
+	end
+	return true
+end
+local function ghostDisplayObject(object)
+	if object:IsA("BasePart") then
+		if setDisplayProperty(object, "Color", WHITE) and setDisplayProperty(object, "Transparency", 0.5) then
+			logDebug(string.format("Display -> %s (%s) GhostScope Color/Transparency", object:GetFullName(), object.ClassName))
+		end
+		if object:IsA("MeshPart") and setDisplayProperty(object, "TextureID", "") then
+			logDebug(string.format("Display -> %s (MeshPart) cleared TextureID", object:GetFullName()))
+		end
+	elseif object:IsA("SpecialMesh") then
+		if setDisplayProperty(object, "TextureId", "") then
+			logDebug(string.format("Display -> %s (SpecialMesh) cleared TextureId", object:GetFullName()))
+		end
+		local parentPart = object.Parent
+		if parentPart and parentPart:IsA("BasePart") then
+			setDisplayProperty(parentPart, "Color", WHITE)
+			setDisplayProperty(parentPart, "Transparency", 0.5)
+		end
+	elseif object:IsA("Decal") or object:IsA("Texture") then
+		if setDisplayProperty(object, "Transparency", 1) then
+			logDebug(string.format("Display -> %s (%s) hid decal/texture", object:GetFullName(), object.ClassName))
+		end
+	elseif object:IsA("Beam") or object:IsA("Trail") then
+		setDisplayProperty(object, "Color", ColorSequence.new(WHITE))
+		setDisplayProperty(object, "Transparency", NumberSequence.new(0.5))
+		logDebug(string.format("Display -> %s (%s) GhostScope Beam/Trail", object:GetFullName(), object.ClassName))
+	end
+end
+local function styleDisplayObject(object)
+	if object:IsA("MeshPart") then
+		if setDisplayProperty(object, "TextureID", TEXTURE_ID) then
+			logDebug(string.format("Display -> %s (MeshPart.TextureID) = %s", object:GetFullName(), tostring(TEXTURE_ID)))
+		end
+	elseif object:IsA("SpecialMesh") then
+		if setDisplayProperty(object, "TextureId", TEXTURE_ID) then
+			logDebug(string.format("Display -> %s (SpecialMesh.TextureId) = %s", object:GetFullName(), tostring(TEXTURE_ID)))
+		end
+	elseif object:IsA("Decal") or object:IsA("Texture") then
+		if setDisplayProperty(object, "Texture", TEXTURE_ID) then
+			logDebug(string.format("Display -> %s (%s.Texture) = %s", object:GetFullName(), object.ClassName, tostring(TEXTURE_ID)))
+		end
+	elseif object:IsA("Beam") or object:IsA("Trail") then
+		applyEffectColor(object, originalDisplayTextures, "Display")
+	end
+end
+local function changeDisplayTextures(root)
+	if not root or not root.Parent then
+		return
+	end
+	if not unlocked then
+		return
+	end
+	logDebug(string.format("Applying style '%s' to GunDisplay: %s", CURRENT_STYLE, root:GetFullName()))
+	if CURRENT_STYLE == "GhostScope" then
+		ghostDisplayObject(root)
+		for _, object in ipairs(root:GetDescendants()) do
+			ghostDisplayObject(object)
+		end
+		return
+	end
+	if not TEXTURE_ID then
+		logDebug("Skipped Display texture update because TEXTURE_ID is nil")
+		return
+	end
+	styleDisplayObject(root)
+	for _, object in ipairs(root:GetDescendants()) do
+		styleDisplayObject(object)
+	end
+end
+-- ================= GUI =================
+local oldGui = PlayerGui:FindFirstChild(PANEL_NAME)
+if oldGui then
+	oldGui:Destroy()
+end
+pcall(function()
+	local coreGui = game:GetService("CoreGui")
+	local oldCoreGui = coreGui:FindFirstChild(PANEL_NAME)
+	if oldCoreGui then
+		oldCoreGui:Destroy()
+	end
+end)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = PANEL_NAME
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.DisplayOrder = 100
+local parentGui = PlayerGui
+local containerOk, container = pcall(function()
+	if typeof(gethui) == "function" then
+		return gethui()
+	end
+	return game:GetService("CoreGui")
+end)
+if containerOk and container then
+	local parentOk = pcall(function()
+		screenGui.Parent = container
+	end)
+	if not parentOk then
+		screenGui.Parent = PlayerGui
+	end
+else
+	screenGui.Parent = PlayerGui
+end
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 260, 0, 426)
+mainFrame.Position = UDim2.new(0.5, -130, 0.4, -213)
+mainFrame.BackgroundColor3 = Color3.fromRGB(115, 175, 215)
+mainFrame.BackgroundTransparency = 0.25
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.ClipsDescendants = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 16)
+local mainStroke = Instance.new("UIStroke", mainFrame)
+mainStroke.Color = Color3.fromRGB(255, 255, 255)
+mainStroke.Thickness = 2.5
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 35)
+titleBar.BackgroundTransparency = 1
+titleBar.Active = true
+titleBar.Parent = mainFrame
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -35, 1, 0)
+titleLabel.Position = UDim2.new(0, 10, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "fluu_ishere • SCOPECOLOR"
+titleLabel.TextColor3 = TEXT_DARK_BLUE
+titleLabel.TextSize = 13
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = titleBar
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 22, 0, 22)
+minimizeBtn.Position = UDim2.new(1, -28, 0, 6)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
+minimizeBtn.Text = "-"
+minimizeBtn.TextColor3 = Color3.new(1, 1, 1)
+minimizeBtn.TextSize = 16
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Parent = titleBar
+Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(1, 0)
+local contentFrame = Instance.new("Frame")
+contentFrame.Size = UDim2.new(1, -24, 1, -65)
+contentFrame.Position = UDim2.new(0, 12, 0, 38)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+local listLayout = Instance.new("UIListLayout", contentFrame)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Padding = UDim.new(0, 8)
+local function applyFont(object)
+	if typeof(FONT_STYLE) == "Font" then
+		object.FontFace = FONT_STYLE
+	else
+		object.Font = FONT_STYLE
+	end
+end
+applyFont(titleLabel)
+mainFrame.Visible = false
+-- ================= PASSWORD LOCK SCREEN =================
+local lockFrame = Instance.new("Frame")
+lockFrame.Name = "LockScreen"
+lockFrame.Size = UDim2.new(0, 260, 0, 220)
+lockFrame.Position = UDim2.new(0.5, -130, 0.5, -110)
+lockFrame.BackgroundColor3 = Color3.fromRGB(115, 175, 215)
+lockFrame.BackgroundTransparency = 0.15
+lockFrame.BorderSizePixel = 0
+lockFrame.Active = true
+lockFrame.ZIndex = 50
+lockFrame.Parent = screenGui
+Instance.new("UICorner", lockFrame).CornerRadius = UDim.new(0, 16)
+local lockStroke = Instance.new("UIStroke", lockFrame)
+lockStroke.Color = Color3.fromRGB(255, 255, 255)
+lockStroke.Thickness = 2.5
+lockStroke.ZIndex = 50
+local lockTitle = Instance.new("TextLabel")
+lockTitle.Size = UDim2.new(1, -20, 0, 24)
+lockTitle.Position = UDim2.new(0, 10, 0, 12)
+lockTitle.BackgroundTransparency = 1
+lockTitle.Text = "fluu_ishere • SCOPECOLOR"
+lockTitle.TextColor3 = TEXT_DARK_BLUE
+lockTitle.TextSize = 13
+lockTitle.ZIndex = 50
+applyFont(lockTitle)
+lockTitle.Parent = lockFrame
+local lockLabel = Instance.new("TextLabel")
+lockLabel.Size = UDim2.new(1, -20, 0, 18)
+lockLabel.Position = UDim2.new(0, 10, 0, 44)
+lockLabel.BackgroundTransparency = 1
+lockLabel.Text = "ENTER PASSWORD"
+lockLabel.TextColor3 = TEXT_DARK_BLUE
+lockLabel.TextSize = 12
+lockLabel.TextXAlignment = Enum.TextXAlignment.Left
+lockLabel.ZIndex = 50
+applyFont(lockLabel)
+lockLabel.Parent = lockFrame
+local passwordBox = Instance.new("TextBox")
+passwordBox.Size = UDim2.new(1, -32, 0, 34)
+passwordBox.Position = UDim2.new(0, 16, 0, 68)
+passwordBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+passwordBox.BackgroundTransparency = 0.4
+passwordBox.Text = ""
+passwordBox.PlaceholderText = "Password"
+passwordBox.TextColor3 = TEXT_DARK_BLUE
+passwordBox.TextSize = 14
+passwordBox.TextXAlignment = Enum.TextXAlignment.Center
+passwordBox.ClearTextOnFocus = false
+passwordBox.BorderSizePixel = 0
+passwordBox.ZIndex = 50
+applyFont(passwordBox)
+Instance.new("UICorner", passwordBox).CornerRadius = UDim.new(0, 10)
+passwordBox.Parent = lockFrame
+local unlockBtn = Instance.new("TextButton")
+unlockBtn.Size = UDim2.new(1, -32, 0, 32)
+unlockBtn.Position = UDim2.new(0, 16, 0, 110)
+unlockBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+unlockBtn.BackgroundTransparency = 0.4
+unlockBtn.Text = "UNLOCK"
+unlockBtn.TextColor3 = TEXT_DARK_BLUE
+unlockBtn.TextSize = 13
+unlockBtn.BorderSizePixel = 0
+unlockBtn.ZIndex = 50
+applyFont(unlockBtn)
+Instance.new("UICorner", unlockBtn).CornerRadius = UDim.new(0, 12)
+unlockBtn.Parent = lockFrame
+local lockStatus = Instance.new("TextLabel")
+lockStatus.Size = UDim2.new(1, -20, 0, 20)
+lockStatus.Position = UDim2.new(0, 10, 0, 152)
+lockStatus.BackgroundTransparency = 1
+lockStatus.Text = "Enter the password to unlock"
+lockStatus.TextColor3 = TEXT_DARK_BLUE
+lockStatus.TextSize = 11
+lockStatus.ZIndex = 50
+applyFont(lockStatus)
+lockStatus.Parent = lockFrame
+local function tryUnlock()
+	local entered = passwordBox.Text:gsub("^%s*(.-)%s*$", "%1")
+	if entered == PASSWORD then
+		unlocked = true
+		lockFrame:Destroy()
+		mainFrame.Visible = true
+	else
+		lockStatus.Text = "Wrong password, try again"
+		lockStatus.TextColor3 = Color3.fromRGB(200, 40, 40)
+		passwordBox.Text = ""
+		passwordBox:CaptureFocus()
+	end
+end
+unlockBtn.MouseButton1Click:Connect(tryUnlock)
+passwordBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		tryUnlock()
+	end
+end)
+local function createButton(text, layoutOrder)
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(1, 0, 0, 30)
+	button.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	button.BackgroundTransparency = 0.4
+	button.Text = text
+	button.TextColor3 = TEXT_DARK_BLUE
+	button.TextSize = 12
+	button.BorderSizePixel = 0
+	button.LayoutOrder = layoutOrder or 0
+	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 12)
+	local stroke = Instance.new("UIStroke", button)
+	stroke.Color = Color3.fromRGB(255, 255, 255)
+	stroke.Thickness = 1.5
+	applyFont(button)
+	return button
+end
+local resetBtn = createButton("NORMAL: RESET", 1)
+resetBtn.Parent = contentFrame
+resetBtn.MouseButton1Click:Connect(function()
+	selectStyle("Normal")
+end)
+local applyBtn = createButton("REAPPLY CURRENT STYLE", 2)
+applyBtn.Parent = contentFrame
+applyBtn.MouseButton1Click:Connect(function()
+	selectStyle(CURRENT_STYLE)
+end)
+local searchRowFrame = Instance.new("Frame")
+searchRowFrame.Name = "SearchRow"
+searchRowFrame.Size = UDim2.new(1, 0, 0, 28)
+searchRowFrame.BackgroundTransparency = 1
+searchRowFrame.LayoutOrder = 3
+searchRowFrame.Parent = contentFrame
+
+local searchContainer = Instance.new("Frame")
+searchContainer.Name = "SearchContainer"
+searchContainer.Size = UDim2.new(1, -34, 1, 0)
+searchContainer.Position = UDim2.new(0, 0, 0, 0)
+searchContainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+searchContainer.BackgroundTransparency = 0.4
+searchContainer.BorderSizePixel = 0
+searchContainer.Parent = searchRowFrame
+Instance.new("UICorner", searchContainer).CornerRadius = UDim.new(0, 10)
+local searchStroke = Instance.new("UIStroke", searchContainer)
+searchStroke.Color = Color3.fromRGB(255, 255, 255)
+searchStroke.Thickness = 1.5
+
+local searchBox = Instance.new("TextBox")
+searchBox.Name = "StyleSearch"
+searchBox.Size = UDim2.new(1, -32, 1, 0)
+searchBox.Position = UDim2.new(0, 10, 0, 0)
+searchBox.BackgroundTransparency = 1
+searchBox.Text = ""
+searchBox.PlaceholderText = "Search style..."
+searchBox.TextColor3 = TEXT_DARK_BLUE
+searchBox.TextSize = 12
+searchBox.TextXAlignment = Enum.TextXAlignment.Left
+searchBox.ClearTextOnFocus = false
+searchBox.BorderSizePixel = 0
+applyFont(searchBox)
+searchBox.Parent = searchContainer
+
+local clearSearchBtn = Instance.new("TextButton")
+clearSearchBtn.Name = "ClearSearch"
+clearSearchBtn.Size = UDim2.new(0, 18, 0, 18)
+clearSearchBtn.Position = UDim2.new(1, -23, 0.5, -9)
+clearSearchBtn.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
+clearSearchBtn.BackgroundTransparency = 0.2
+clearSearchBtn.Text = "X"
+clearSearchBtn.TextColor3 = Color3.new(1, 1, 1)
+clearSearchBtn.TextSize = 10
+clearSearchBtn.BorderSizePixel = 0
+clearSearchBtn.Visible = false
+applyFont(clearSearchBtn)
+Instance.new("UICorner", clearSearchBtn).CornerRadius = UDim.new(1, 0)
+clearSearchBtn.Parent = searchContainer
+
+local favOnlyBtn = Instance.new("TextButton")
+favOnlyBtn.Name = "FavoritesOnlyToggle"
+favOnlyBtn.Size = UDim2.new(0, 28, 1, 0)
+favOnlyBtn.Position = UDim2.new(1, -28, 0, 0)
+favOnlyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+favOnlyBtn.BackgroundTransparency = 0.45
+favOnlyBtn.Text = "★"
+favOnlyBtn.TextColor3 = TEXT_DARK_BLUE
+favOnlyBtn.TextSize = 14
+favOnlyBtn.BorderSizePixel = 0
+applyFont(favOnlyBtn)
+Instance.new("UICorner", favOnlyBtn).CornerRadius = UDim.new(0, 10)
+local favOnlyStroke = Instance.new("UIStroke", favOnlyBtn)
+favOnlyStroke.Color = Color3.fromRGB(255, 255, 255)
+favOnlyStroke.Thickness = 1.5
+favOnlyBtn.Parent = searchRowFrame
+
+local texturesLabel = Instance.new("TextLabel")
+texturesLabel.Size = UDim2.new(1, 0, 0, 18)
+texturesLabel.BackgroundTransparency = 1
+texturesLabel.Text = "TEXTURES"
+texturesLabel.TextColor3 = TEXT_DARK_BLUE
+texturesLabel.TextSize = 12
+texturesLabel.TextXAlignment = Enum.TextXAlignment.Left
+texturesLabel.LayoutOrder = 4
+applyFont(texturesLabel)
+texturesLabel.Parent = contentFrame
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, 0, 0, 160)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.BorderSizePixel = 0
+scrollFrame.ScrollBarThickness = 4
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollFrame.LayoutOrder = 5
+scrollFrame.Parent = contentFrame
+local scrollLayout = Instance.new("UIListLayout", scrollFrame)
+scrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
+scrollLayout.Padding = UDim.new(0, 6)
+scrollLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	scrollFrame.CanvasSize = UDim2.new(0, 0, 0, scrollLayout.AbsoluteContentSize.Y + 8)
+end)
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0, 18)
+status.BackgroundTransparency = 1
+status.Text = "Style: Normal"
+status.TextColor3 = TEXT_DARK_BLUE
+status.TextSize = 11
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.LayoutOrder = 6
+applyFont(status)
+status.Parent = contentFrame
+function selectStyle(styleName)
+	local selectedStyle
+	for _, style in ipairs(Styles) do
+		if style.Name == styleName then
+			selectedStyle = style
+			break
+		end
+	end
+	if not selectedStyle then
+		logDebug("Unknown style requested: " .. tostring(styleName))
+		return
+	end
+	local previousGun = equippedGun
+	restoreDisplay()
+	if previousGun then
+		restoreGun(previousGun)
+	end
+	CURRENT_STYLE = selectedStyle.Name
+	TEXTURE_ID = selectedStyle.Texture
+	BEAM_COLOR = selectedStyle.Beam
+	status.Text = "Style: " .. CURRENT_STYLE
+	if updateActiveStyleHighlight then
+		updateActiveStyleHighlight()
+	end
+	logDebug(string.format("Selected style '%s' | Texture=%s | Beam=%s", tostring(CURRENT_STYLE), tostring(TEXTURE_ID), tostring(BEAM_COLOR)))
+	if CURRENT_STYLE == "Normal" then
+		return
+	end
+	local target = findNearestGunDisplay()
+	if target then
+		selectedGunDisplay = target
+		changeDisplayTextures(target)
+	else
+		logDebug("No GunDisplay found near character")
+	end
+	if previousGun and previousGun.Parent and previousGun:IsA("Tool") then
+		applyStyleToGun(previousGun)
+	else
+		logDebug("No Gun tool currently equipped")
+	end
+end
+local styleEntries = {}
+local function applyButtonState(button, stroke, labelText, isActive)
+	if isActive then
+		button.BackgroundColor3 = TEXT_DARK_BLUE
+		button.BackgroundTransparency = 0.08
+		button.TextColor3 = WHITE
+		button.Text = "▶ " .. labelText
+		if stroke then
+			stroke.Color = ACTIVE_GOLD
+			stroke.Thickness = 2.5
+		end
+	else
+		button.BackgroundColor3 = WHITE
+		button.BackgroundTransparency = 0.4
+		button.TextColor3 = TEXT_DARK_BLUE
+		button.Text = labelText
+		if stroke then
+			stroke.Color = WHITE
+			stroke.Thickness = 1.5
+		end
+	end
+end
+local resetStroke = resetBtn:FindFirstChildOfClass("UIStroke")
+function updateActiveStyleHighlight()
+	applyButtonState(resetBtn, resetStroke, "NORMAL: RESET", CURRENT_STYLE == "Normal")
+	for _, entry in ipairs(styleEntries) do
+		applyButtonState(entry.Button, entry.Stroke, string.upper(entry.Name), entry.Name == CURRENT_STYLE)
+	end
+end
+local function updateStarVisual(entry)
+	local isFav = favoriteStyles[entry.Name] == true
+	entry.StarBtn.Text = isFav and "★" or "☆"
+	entry.StarBtn.TextColor3 = isFav and Color3.fromRGB(235, 175, 0) or TEXT_DARK_BLUE
+	entry.StarBtn.BackgroundTransparency = isFav and 0.15 or 0.55
+end
+local function updateFavOnlyVisual()
+	if favoritesOnly then
+		favOnlyBtn.BackgroundColor3 = TEXT_DARK_BLUE
+		favOnlyBtn.BackgroundTransparency = 0.08
+		favOnlyBtn.TextColor3 = ACTIVE_GOLD
+		favOnlyStroke.Color = ACTIVE_GOLD
+		favOnlyStroke.Thickness = 2
+	else
+		favOnlyBtn.BackgroundColor3 = WHITE
+		favOnlyBtn.BackgroundTransparency = 0.45
+		favOnlyBtn.TextColor3 = TEXT_DARK_BLUE
+		favOnlyStroke.Color = WHITE
+		favOnlyStroke.Thickness = 1.5
+	end
+end
+local function updateTexturesHeader(visibleCount, totalCount, favCount)
+	local countText = (visibleCount == totalCount)
+		and string.format("TEXTURES (%d)", totalCount)
+		or string.format("TEXTURES (%d/%d)", visibleCount, totalCount)
+	if favCount and favCount > 0 then
+		texturesLabel.Text = string.format("%s • ★ %d", countText, favCount)
+	else
+		texturesLabel.Text = countText
+	end
+end
+local function refreshStyleList()
+	local rawText = searchBox.Text
+	clearSearchBtn.Visible = rawText ~= ""
+	local query = rawText:gsub("^%s*(.-)%s*$", "%1"):lower()
+	local favCount = 0
+	for _, entry in ipairs(styleEntries) do
+		if favoriteStyles[entry.Name] == true then
+			favCount += 1
+		end
+	end
+	local favOrder = 1
+	local normalOrder = 1000
+	local visibleCount = 0
+	for _, entry in ipairs(styleEntries) do
+		local isFav = favoriteStyles[entry.Name] == true
+		if isFav then
+			entry.Row.LayoutOrder = favOrder
+			favOrder += 1
+		else
+			entry.Row.LayoutOrder = normalOrder
+			normalOrder += 1
+		end
+		local matchesFav = (not favoritesOnly) or isFav
+		local matchesQuery = (query == "") or (string.find(entry.NameLower, query, 1, true) ~= nil)
+		local isVisible = matchesFav and matchesQuery
+		entry.Row.Visible = isVisible
+		if isVisible then
+			visibleCount += 1
+		end
+	end
+	updateTexturesHeader(visibleCount, #styleEntries, favCount)
+	scrollFrame.CanvasPosition = Vector2.new(0, 0)
+end
+for index, style in ipairs(Styles) do
+	local rowFrame = Instance.new("Frame")
+	rowFrame.Name = style.Name .. "Row"
+	rowFrame.Size = UDim2.new(1, 0, 0, 30)
+	rowFrame.BackgroundTransparency = 1
+	rowFrame.LayoutOrder = index
+	rowFrame.Parent = scrollFrame
+
+	local styleButton = Instance.new("TextButton")
+	styleButton.Name = "SelectButton"
+	styleButton.Size = UDim2.new(1, -34, 1, 0)
+	styleButton.Position = UDim2.new(0, 0, 0, 0)
+	styleButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	styleButton.BackgroundTransparency = 0.4
+	styleButton.Text = string.upper(style.Name)
+	styleButton.TextColor3 = TEXT_DARK_BLUE
+	styleButton.TextSize = 12
+	styleButton.BorderSizePixel = 0
+	Instance.new("UICorner", styleButton).CornerRadius = UDim.new(0, 12)
+	local stroke = Instance.new("UIStroke", styleButton)
+	stroke.Color = Color3.fromRGB(255, 255, 255)
+	stroke.Thickness = 1.5
+	applyFont(styleButton)
+	styleButton.MouseButton1Click:Connect(function()
+		selectStyle(style.Name)
+	end)
+	styleButton.Parent = rowFrame
+
+	local starBtn = Instance.new("TextButton")
+	starBtn.Name = "FavoriteStar"
+	starBtn.Size = UDim2.new(0, 28, 1, 0)
+	starBtn.Position = UDim2.new(1, -28, 0, 0)
+	starBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	starBtn.BackgroundTransparency = 0.55
+	starBtn.Text = "☆"
+	starBtn.TextColor3 = TEXT_DARK_BLUE
+	starBtn.TextSize = 14
+	starBtn.BorderSizePixel = 0
+	Instance.new("UICorner", starBtn).CornerRadius = UDim.new(0, 10)
+	local starStroke = Instance.new("UIStroke", starBtn)
+	starStroke.Color = Color3.fromRGB(255, 255, 255)
+	starStroke.Thickness = 1.5
+	applyFont(starBtn)
+	starBtn.Parent = rowFrame
+
+	local entry = {
+		Name = style.Name,
+		NameLower = string.lower(style.Name),
+		Row = rowFrame,
+		Button = styleButton,
+		Stroke = stroke,
+		StarBtn = starBtn,
+	}
+	table.insert(styleEntries, entry)
+
+	starBtn.MouseButton1Click:Connect(function()
+		favoriteStyles[style.Name] = not favoriteStyles[style.Name] or nil
+		updateStarVisual(entry)
+		refreshStyleList()
+	end)
+end
+favOnlyBtn.MouseButton1Click:Connect(function()
+	favoritesOnly = not favoritesOnly
+	updateFavOnlyVisual()
+	refreshStyleList()
+end)
+searchBox:GetPropertyChangedSignal("Text"):Connect(refreshStyleList)
+clearSearchBtn.MouseButton1Click:Connect(function()
+	searchBox.Text = ""
+end)
+updateFavOnlyVisual()
+refreshStyleList()
+updateActiveStyleHighlight()
+local footerLabel = Instance.new("TextLabel")
+footerLabel.Size = UDim2.new(1, 0, 0, 20)
+footerLabel.Position = UDim2.new(0, 0, 1, -22)
+footerLabel.BackgroundTransparency = 1
+footerLabel.Text = "MADE BY FLUU_ISHERE"
+footerLabel.TextColor3 = TEXT_DARK_BLUE
+footerLabel.TextSize = 9
+applyFont(footerLabel)
+footerLabel.Parent = mainFrame
+local ballBtn = Instance.new("TextButton")
+ballBtn.Size = UDim2.new(0, 50, 0, 50)
+ballBtn.Position = mainFrame.Position
+ballBtn.BackgroundColor3 = Color3.fromRGB(115, 175, 215)
+ballBtn.BackgroundTransparency = 0.2
+ballBtn.Text = "S&C"
+ballBtn.TextColor3 = TEXT_DARK_BLUE
+ballBtn.TextSize = 14
+ballBtn.Active = true
+ballBtn.Visible = false
+ballBtn.BorderSizePixel = 0
+applyFont(ballBtn)
+ballBtn.Parent = screenGui
+Instance.new("UICorner", ballBtn).CornerRadius = UDim.new(1, 0)
+local ballStroke = Instance.new("UIStroke", ballBtn)
+ballStroke.Color = Color3.fromRGB(255, 255, 255)
+ballStroke.Thickness = 2.5
+local function enableDrag(dragTarget, moveTarget)
+	local dragging = false
+	local dragInput
+	local dragStart
+	local startPosition
+	local function update(input)
+		local delta = input.Position - dragStart
+		moveTarget.Position = UDim2.new(
+			startPosition.X.Scale,
+			startPosition.X.Offset + delta.X,
+			startPosition.Y.Scale,
+			startPosition.Y.Offset + delta.Y
+		)
+	end
+	dragTarget.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPosition = moveTarget.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+	dragTarget.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			update(input)
+		end
+	end)
+end
+enableDrag(titleBar, mainFrame)
+enableDrag(ballBtn, ballBtn)
+local isDraggingBall = false
+ballBtn.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		isDraggingBall = false
+	end
+end)
+ballBtn.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch then
+		isDraggingBall = true
+	end
+end)
+minimizeBtn.MouseButton1Click:Connect(function()
+	ballBtn.Position = UDim2.new(
+		mainFrame.Position.X.Scale,
+		mainFrame.Position.X.Offset + (mainFrame.Size.X.Offset / 2) - 25,
+		mainFrame.Position.Y.Scale,
+		mainFrame.Position.Y.Offset + 10
+	)
+	mainFrame.Visible = false
+	ballBtn.Visible = true
+end)
+ballBtn.MouseButton1Up:Connect(function()
+	if not isDraggingBall then
+		mainFrame.Position = UDim2.new(
+			ballBtn.Position.X.Scale,
+			ballBtn.Position.X.Offset - (mainFrame.Size.X.Offset / 2) + 25,
+			ballBtn.Position.Y.Scale,
+			ballBtn.Position.Y.Offset
+		)
+		ballBtn.Visible = false
+		mainFrame.Visible = true
+	end
+end)
+-- ================= GUN WATCHERS =================
+local function prepareEffect(tool, object)
+	if not (object:IsA("Beam") or object:IsA("Trail")) then
+		return
+	end
+	saveOriginal(originalGunProperties, object, "Color")
+	saveOriginal(originalGunProperties, object, "Transparency")
+	local connection = object:GetPropertyChangedSignal("Color"):Connect(function()
+		if equippedGun ~= tool or CURRENT_STYLE == "Normal" or not object.Parent then
+			return
+		end
+		changeGunObject(object)
+	end)
+	table.insert(toolEffectConnections[tool], connection)
+	if equippedGun == tool and CURRENT_STYLE ~= "Normal" then
+		changeGunObject(object)
+	end
+end
+local function setupTool(tool)
+	if not tool:IsA("Tool") or tool.Name ~= GUN_TOOL_NAME or connectedTools[tool] then
+		return
+	end
+	connectedTools[tool] = true
+	toolEffectConnections[tool] = {}
+	for _, object in ipairs(tool:GetDescendants()) do
+		prepareEffect(tool, object)
+	end
+	gunDescendantConnections[tool] = tool.DescendantAdded:Connect(function(object)
+		if object:IsA("Beam") or object:IsA("Trail") then
+			prepareEffect(tool, object)
+		end
+		if equippedGun == tool and CURRENT_STYLE ~= "Normal" then
+			changeGunObject(object)
+		end
+	end)
+	tool.Equipped:Connect(function()
+		equippedGun = tool
+		if CURRENT_STYLE ~= "Normal" then
+			applyStyleToGun(tool)
+		end
+	end)
+	tool.Unequipped:Connect(function()
+		restoreGun(tool)
+	end)
+	tool.Destroying:Connect(function()
+		connectedTools[tool] = nil
+		if toolEffectConnections[tool] then
+			for _, connection in ipairs(toolEffectConnections[tool]) do
+				connection:Disconnect()
+			end
+			toolEffectConnections[tool] = nil
+		end
+		if gunDescendantConnections[tool] then
+			gunDescendantConnections[tool]:Disconnect()
+			gunDescendantConnections[tool] = nil
+		end
+	end)
+end
+local function setupCharacter(character)
+	for _, object in ipairs(character:GetChildren()) do
+		if object:IsA("Tool") then
+			setupTool(object)
+			if CURRENT_STYLE ~= "Normal" and object.Parent == character then
+				applyStyleToGun(object)
+			end
+		end
+	end
+	character.ChildAdded:Connect(function(object)
+		if object:IsA("Tool") then
+			setupTool(object)
+		end
+	end)
+end
+local function setupBackpack()
+	local backpack = player:WaitForChild("Backpack")
+	for _, object in ipairs(backpack:GetChildren()) do
+		if object:IsA("Tool") then
+			setupTool(object)
+		end
+	end
+	backpack.ChildAdded:Connect(function(object)
+		if object:IsA("Tool") then
+			setupTool(object)
+		end
+	end)
+end
+if player.Character then
+	restoreDisplay()
+	setupCharacter(player.Character)
+end
+player.CharacterAdded:Connect(function(character)
+	restoreDisplay()
+	restoreGun(equippedGun)
+	equippedGun = nil
+	setupCharacter(character)
+end)
+setupBackpack()
+workspace.DescendantAdded:Connect(function(object)
+	if object.Name ~= TARGET_NAME then
+		return
+	end
+	task.spawn(function()
+		task.wait(0.15)
+		if CURRENT_STYLE == "Normal" then
+			return
+		end
+		local nearest = findNearestGunDisplay()
+		if not nearest then
+			return
+		end
+		selectedGunDisplay = nearest
+		changeDisplayTextures(nearest)
+	end)
+end)
+logDebug("loaded — panel should be visible on screen")
